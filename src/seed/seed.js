@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { connectDB, getDB } from '../config/db.js';
 import { initAuth } from '../config/auth.js';
+import { readCovers } from './covers.js';
 
 // সব demo user-এর একই পাসওয়ার্ড
 const PASSWORD = 'Password123';
@@ -29,10 +30,6 @@ const tuitionSeed = [
   { title: 'Biology Crash Course for Medical Admission', subject: 'Biology', classLevel: 'HSC', mode: 'Offline', location: 'Dhanmondi, Dhaka', monthlyFee: 4200, daysPerWeek: 5, description: 'Focused preparation for medical admission biology.', tutorEmail: 'nusrat@mentorlagbe.com' },
 ];
 
-// .png form returns a real PNG, which next/image can optimize (the no-extension
-// form returns SVG and is rejected with a 400 by the image optimizer).
-const bannerFor = (subject) => `https://placehold.co/800x450.png?text=${encodeURIComponent(subject)}`;
-
 async function ensureUser(auth, db, person) {
   try {
     await auth.api.signUpEmail({
@@ -53,6 +50,8 @@ async function seed() {
   await connectDB();
   const db = getDB();
   const auth = initAuth(db);
+  // Direct ImgBB links from covers.json; empty subjects use the designed fallback.
+  const covers = await readCovers();
 
   for (const person of people) {
     await ensureUser(auth, db, person);
@@ -70,7 +69,7 @@ async function seed() {
 
   const tuitionDocs = tuitionSeed.map((t, i) => ({
     ...t,
-    bannerImage: bannerFor(t.subject),
+    bannerImage: covers[t.subject.toLowerCase()] || '',
     tutorName: names[t.tutorEmail],
     approvalStatus: 'approved',
     isActive: true,
