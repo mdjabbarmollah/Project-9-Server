@@ -11,8 +11,9 @@ workflows, Stripe Pro-plan checkout, and ImgBB-backed image uploads.
 
 - `npm install`
 - Copy `.env.example` to `.env` and supply your own values. Never commit `.env`.
-- `npm run seed` — creates/updates the demo users, resets `tuitions` and
-  `applications`, and adds a sample paid payment record if none exists.
+- `npm run seed` — creates/updates the demo users, resets `tuitions`,
+  `applications` and demo bookmarks, and adds a sample paid payment record if
+  none exists.
 - `npm run dev` (nodemon) or `npm start` to run the API.
 - `npm run smoke` to run the API smoke checks. Set `SMOKE_BASE_URL` if the API is
   not on `http://localhost:5000`.
@@ -98,8 +99,9 @@ The four application collections are:
 BetterAuth's MongoDB adapter may also create `session`, `account`, and
 `verification` collections. These are managed by BetterAuth, not by the app.
 
-Run `npm run seed` to populate demo data. It resets `tuitions` and
-`applications`, but leaves existing `payments` untouched.
+Run `npm run seed` to populate demo data. It resets `tuitions`,
+`applications` and the demo users' bookmarks, but leaves existing `payments`
+untouched.
 
 ## Stripe webhook notes
 

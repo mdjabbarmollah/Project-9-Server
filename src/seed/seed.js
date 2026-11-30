@@ -60,9 +60,13 @@ async function seed() {
 
   const names = Object.fromEntries(people.map((p) => [p.email, p.name]));
 
-  // শুধু tuitions ও applications রিসেট হবে, payments অক্ষত থাকবে
+  // শুধু tuitions, applications ও demo bookmark রিসেট হবে, payments অক্ষত থাকবে
   await db.collection('tuitions').deleteMany({});
   await db.collection('applications').deleteMany({});
+  await db.collection('users').updateMany(
+    { email: { $in: people.map((person) => person.email) } },
+    { $set: { bookmarks: [] } }
+  );
 
   const tuitionDocs = tuitionSeed.map((t, i) => ({
     ...t,
