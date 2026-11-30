@@ -84,6 +84,8 @@ template.
 | `STRIPE_WEBHOOK_SECRET` | Signing secret used to verify Stripe webhook events |
 | `IMGBB_API_KEY` | ImgBB API key used by the image upload endpoint |
 | `NODE_ENV` | Runtime mode (`development` or `production`) |
+| `GOOGLE_CLIENT_ID` | Optional Google OAuth client ID; enables social login with the secret below |
+| `GOOGLE_CLIENT_SECRET` | Optional Google OAuth client secret; both Google keys are required |
 | `SMOKE_BASE_URL` | Optional base URL override for `npm run smoke` (test only) |
 
 ## Database collections
@@ -103,6 +105,21 @@ Run `npm run seed` to populate demo data. It resets `tuitions`,
 `applications` and the demo users' bookmarks, but leaves existing `payments`
 untouched.
 
+## Payment flow
+
+- `POST /api/payments/checkout` creates a **subscription-mode** Stripe Checkout
+  session. The client sends no amount: the server reads the signed-in user's
+  role from the database and uses 1500 cents for a tutor and 1000 cents for a
+  student, both USD per month.
+- `POST /api/payments/verify` is called by the success page with the Checkout
+  session id. It checks the session belongs to the signed-in user and calls the
+  same fulfillment function as the webhook.
+- Fulfillment inserts exactly one `payments` document per session using
+  `$setOnInsert` on `stripeSessionId`, then sets `users.plan` to `pro`. Repeating
+  the verify call does not create a second record.
+- Prices are fixed in `src/routes/paymentRoutes.js` and must not be changed by
+  the client.
+
 ## Stripe webhook notes
 
 - The endpoint is `POST /api/payments/webhook`.
@@ -116,7 +133,27 @@ untouched.
   fulfillment path as `/api/payments/verify`: it records the payment and sets
   the user's plan to `pro`. Replayed sessions are ignored via `$setOnInsert`.
 - For local development, forward webhooks from Stripe CLI to this endpoint and
-  use that endpoint's signing secret.
+  use that endpoint's signing secret. The CLI secret is temporary; production
+  must use the signing secret of the real endpoint registered in Stripe.
+- Example: `stripe listen --events checkout.session.completed --forward-to localhost:5000/api/payments/webhook`,
+  then `stripe trigger checkout.session.completed`. A valid signature returns
+  HTTP 200.
+
+## Cover upload workflow
+
+- `src/seed/covers.json` maps lowercase subject keys (`math`, `physics`,
+  `chemistry`, `biology`, `programming`, `ielts`, `english`) to direct image
+  links. Empty values mean the tuition uses the client-side designed fallback.
+- **ImgBB must return a direct image link**, starting with `https://i.ibb.co/`
+  and ending in `.jpg`, `.jpeg`, `.png` or `.webp`. A page link such as
+  `https://ibb.co/xxxx` is not an image and is ignored by the seed.
+- You can edit `covers.json` by hand with direct links, or place files named
+  `math.jpg`, `physics.jpg`, etc. in `seed-assets/` and run
+  `npm run upload-covers`. Each file is uploaded with `IMGBB_API_KEY` and the
+  returned direct URL is written to `covers.json`.
+- Existing valid links are skipped; pass `-- --force` to re-upload. Image files
+  in `seed-assets/` are git-ignored and must never be committed.
+- After changing covers, run `npm run seed` and restart the API and client.
 
 ## Deployment notes
 
@@ -130,6 +167,10 @@ untouched.
   any additional origins in `CLIENT_URLS`. Set `BETTER_AUTH_URL` to the public
   origin of this API so BetterAuth cookies and redirects resolve correctly.
 - Set `NODE_ENV=production`.
+- For optional Google login, set both `GOOGLE_CLIENT_ID` and
+  `GOOGLE_CLIENT_SECRET` and configure the matching OAuth redirect in Google.
+  The client must also set `NEXT_PUBLIC_GOOGLE_LOGIN=true`; otherwise the
+  buttons stay hidden.
 - Register `https://<your-api-host>/api/payments/webhook` in the Stripe
   dashboard and configure `STRIPE_WEBHOOK_SECRET` for that endpoint. Keep the
   raw-body middleware order intact behind any proxy or CDN.
