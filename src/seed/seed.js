@@ -69,7 +69,9 @@ async function seed() {
 
   const tuitionDocs = tuitionSeed.map((t, i) => ({
     ...t,
-    bannerImage: covers[t.subject.toLowerCase()] || '',
+    // A per-title cover wins over the subject cover, so individual cards can
+    // use a different image while other tuitions keep the subject fallback.
+    bannerImage: covers.byTitle?.[t.title] || covers[t.subject.toLowerCase()] || '',
     tutorName: names[t.tutorEmail],
     approvalStatus: 'approved',
     isActive: true,

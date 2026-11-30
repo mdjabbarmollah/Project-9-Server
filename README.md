@@ -144,9 +144,12 @@ untouched.
 - `src/seed/covers.json` maps lowercase subject keys (`math`, `physics`,
   `chemistry`, `biology`, `programming`, `ielts`, `english`) to direct image
   links. Empty values mean the tuition uses the client-side designed fallback.
-- **ImgBB must return a direct image link**, starting with `https://i.ibb.co/`
-  and ending in `.jpg`, `.jpeg`, `.png` or `.webp`. A page link such as
-  `https://ibb.co/xxxx` is not an image and is ignored by the seed.
+- **ImgBB must return a direct image link** on `https://i.ibb.co/` or
+  `https://i.ibb.co.com/`, ending in `.jpg`, `.jpeg`, `.png` or `.webp`. A page
+  link such as `https://ibb.co/xxxx` is not an image and is ignored by the seed.
+- An optional `byTitle` object maps an exact tuition title to a direct link.
+  It overrides the subject link for that card only; other tuitions of the same
+  subject keep the subject-level cover (or the designed fallback).
 - You can edit `covers.json` by hand with direct links, or place files named
   `math.jpg`, `physics.jpg`, etc. in `seed-assets/` and run
   `npm run upload-covers`. Each file is uploaded with `IMGBB_API_KEY` and the
@@ -167,10 +170,11 @@ untouched.
   any additional origins in `CLIENT_URLS`. Set `BETTER_AUTH_URL` to the public
   origin of this API so BetterAuth cookies and redirects resolve correctly.
 - Set `NODE_ENV=production`.
-- For optional Google login, set both `GOOGLE_CLIENT_ID` and
-  `GOOGLE_CLIENT_SECRET` and configure the matching OAuth redirect in Google.
-  The client must also set `NEXT_PUBLIC_GOOGLE_LOGIN=true`; otherwise the
-  buttons stay hidden.
+- For Google login, set both `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` and
+  register `<BETTER_AUTH_URL>/api/auth/callback/google` as an authorized redirect
+  URI in Google Cloud. The Google button is always visible on the auth pages;
+  the client detects these keys through `/api/auth/google-status` and starts the
+  real OAuth flow automatically once they are present. No frontend flag is needed.
 - Register `https://<your-api-host>/api/payments/webhook` in the Stripe
   dashboard and configure `STRIPE_WEBHOOK_SECRET` for that endpoint. Keep the
   raw-body middleware order intact behind any proxy or CDN.
