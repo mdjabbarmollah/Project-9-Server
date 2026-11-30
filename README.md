@@ -156,7 +156,10 @@ untouched.
   returned direct URL is written to `covers.json`.
 - Existing valid links are skipped; pass `-- --force` to re-upload. Image files
   in `seed-assets/` are git-ignored and must never be committed.
-- After changing covers, run `npm run seed` and restart the API and client.
+- `npm run sync-covers` copies the current `byTitle` links into the existing
+  tuition documents without resetting tuitions, applications or payments. Use
+  it after editing `covers.json` when you do not want a full `npm run seed`.
+- After changing covers, restart the API and client and hard-refresh the browser.
 
 ## Deployment notes
 

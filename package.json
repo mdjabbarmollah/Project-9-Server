@@ -9,7 +9,8 @@
     "start": "node index.js",
     "smoke": "node scripts/smoke.js",
     "seed": "node src/seed/seed.js",
-    "upload-covers": "node scripts/upload-covers.js"
+    "upload-covers": "node scripts/upload-covers.js",
+    "sync-covers": "node scripts/sync-covers.mjs"
   },
   "keywords": [],
   "author": "",
