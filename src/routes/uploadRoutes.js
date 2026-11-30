@@ -19,14 +19,19 @@ router.post('/image', verifyToken, upload.single('image'), async (req, res) => {
   const body = new URLSearchParams();
   body.append('image', req.file.buffer.toString('base64'));
 
-  const response = await fetch(`https://api.imgbb.com/1/upload?key=${process.env.IMGBB_API_KEY}`, {
-    method: 'POST',
-    body,
-  });
-  const data = await response.json();
-
-  if (!response.ok || !data.success) {
-    return res.status(502).json({ error: 'ImgBB upload failed' });
+  let data;
+  try {
+    // A stalled ImgBB call must not hang a serverless request until a platform 504.
+    const response = await fetch(
+      `https://api.imgbb.com/1/upload?key=${process.env.IMGBB_API_KEY}`,
+      { method: 'POST', body, signal: AbortSignal.timeout(15000) }
+    );
+    data = await response.json();
+    if (!response.ok || !data.success) {
+      return res.status(502).json({ error: 'ImgBB upload failed' });
+    }
+  } catch {
+    return res.status(502).json({ error: 'ImgBB upload failed or timed out' });
   }
 
   res.json({ url: data.data.url });

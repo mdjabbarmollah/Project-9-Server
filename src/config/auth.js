@@ -49,6 +49,14 @@ export function initAuth(db, allowedOrigins) {
             return { data: { ...user, role, plan: 'free' } };
           },
         },
+        update: {
+          before: async (userData) => {
+            // BetterAuth-এর /api/auth/update-user দিয়ে role/plan বদলানো যাবে না।
+            // এগুলো শুধু trusted server routes (admin role change, Stripe plan) থেকেই বদলায় —
+            // সেগুলো সরাসরি MongoDB updateOne ব্যবহার করে,এই hook-এর বাইরে।
+            if ('role' in userData || 'plan' in userData) return false;
+          },
+        },
       },
     },
   });

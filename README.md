@@ -20,7 +20,7 @@ workflows, Stripe Pro-plan checkout, and ImgBB-backed image uploads.
 
 Demo accounts are created by the seed script (tutor `rahim@mentorlagbe.com`,
 student `sadia@mentorlagbe.com`, admin `admin@mentorlagbe.com`). The shared demo
-password is printed by `npm run seed`.
+password for all of them is `Password123` (also printed by `npm run seed`).
 
 Clients sign in via BetterAuth, call `POST /api/jwt` with the session cookie to
 receive a JWT, and then send that JWT as `Authorization: Bearer <token>`.
@@ -87,6 +87,20 @@ template.
 | `GOOGLE_CLIENT_ID` | Optional Google OAuth client ID; enables social login with the secret below |
 | `GOOGLE_CLIENT_SECRET` | Optional Google OAuth client secret; both Google keys are required |
 | `SMOKE_BASE_URL` | Optional base URL override for `npm run smoke` (test only) |
+
+## Packages used
+
+| Package | Purpose |
+| --- | --- |
+| `better-auth` | Email/password + optional Google sign-in, MongoDB adapter and sessions |
+| `cors` | Allow-list CORS for the frontend origins |
+| `dotenv` | Load secrets from the untracked `.env` file |
+| `express` | HTTP API server and route mounting |
+| `jsonwebtoken` | Sign/verify the application JWTs issued by `/api/jwt` |
+| `mongodb` | Native driver for the four application collections |
+| `multer` | In-memory image upload handling before ImgBB upload |
+| `stripe` | Checkout Sessions, retrieval and webhook signature verification |
+| `nodemon` | Dev-only auto-restart while editing source files |
 
 ## Database collections
 

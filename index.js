@@ -64,7 +64,10 @@ app.use((err, req, res, next) => {
   if (err.code === 'LIMIT_FILE_SIZE') {
     return res.status(413).json({ error: 'File too large (max 5MB)' });
   }
-  res.status(err.status || 500).json({ error: err.message || 'Server error' });
+  // Never leak internal error details to clients in production.
+  res.status(err.status || 500).json({
+    error: isProduction() ? 'Server error' : err.message || 'Server error',
+  });
 });
 
 app.listen(port, () => {

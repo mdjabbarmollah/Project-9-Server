@@ -1,6 +1,7 @@
 import express from 'express';
 import Stripe from 'stripe';
 import { getDB } from '../config/db.js';
+import { getAllowedOrigins } from '../config/env.js';
 import { verifyToken } from '../middlewares/verifyToken.js';
 import { verifyStudentOrTutor } from '../middlewares/roles.js';
 
@@ -14,7 +15,13 @@ const PLANS = {
 
 let stripeClient;
 function getStripe() {
-  if (!stripeClient) stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY);
+  if (!stripeClient) {
+    // Bounded network timeouts keep checkout/verify from hanging a serverless call.
+    stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY, {
+      timeout: 15000,
+      maxNetworkRetries: 2,
+    });
+  }
   return stripeClient;
 }
 
@@ -46,8 +53,8 @@ router.post('/checkout', verifyToken, verifyStudentOrTutor, async (req, res) => 
       userRole: user.role,
       planName: plan.planName,
     },
-    success_url: `${process.env.CLIENT_URL}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${process.env.CLIENT_URL}/payment/cancel`,
+    success_url: `${getAllowedOrigins()[0]}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${getAllowedOrigins()[0]}/payment/cancel`,
   });
 
   res.json({ url: session.url });

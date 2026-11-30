@@ -60,7 +60,36 @@ router.get('/', async (req, res) => {
     collection.countDocuments(query),
   ]);
 
-  res.json({ tuitions, total, page, totalPages: Math.ceil(total / limit) });
+  // Attach the public tutor profile so the home-page verified list can show the
+  // real logo/profile picture and fall back to name initials when both are missing.
+  const tutorEmails = [...new Set(tuitions.map((t) => t.tutorEmail).filter(Boolean))];
+  const tutors = tutorEmails.length
+    ? await getDB()
+        .collection('users')
+        .find(
+          { email: { $in: tutorEmails } },
+          { projection: { email: 1, name: 1, logo: 1, profilePicture: 1, image: 1 } }
+        )
+        .toArray()
+    : [];
+  const tutorsByEmail = new Map(tutors.map((tutor) => [tutor.email, tutor]));
+
+  const withProfiles = tuitions.map((tuition) => {
+    const tutor = tutorsByEmail.get(tuition.tutorEmail);
+    return {
+      ...tuition,
+      tutorProfile: tutor
+        ? {
+            name: tutor.name || tuition.tutorName,
+            logo: tutor.logo || '',
+            profilePicture: tutor.profilePicture || '',
+            image: tutor.image || '',
+          }
+        : null,
+    };
+  });
+
+  res.json({ tuitions: withProfiles, total, page, totalPages: Math.ceil(total / limit) });
 });
 
 // Home page-এর জন্য সর্বশেষ ৬টি approved টিউশন
