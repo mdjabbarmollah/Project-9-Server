@@ -291,18 +291,27 @@ async function checkFreeBookmarkLimit() {
       return fail(name, `not enough distinct tuitions: need ${idsNeeded}, have ${ids.length}`);
     }
 
+    const addedIds = [];
     for (let i = 0; i < successesNeeded; i += 1) {
       const added = await request(`/api/users/bookmarks/${ids[i]}`, { method: 'POST', token });
       if (added.status !== 201 && added.status !== 200) {
         return fail(name, `bookmark ${i + 1} returned ${added.status} before reaching the limit`);
       }
+      addedIds.push(ids[i]);
     }
 
     const overLimit = await request(`/api/users/bookmarks/${ids[successesNeeded]}`, {
       method: 'POST',
       token,
     });
-    if (overLimit.status === 403) pass(name);
+    const ok = overLimit.status === 403;
+
+    // Leave the demo account as we found it - the test must not consume its limit.
+    for (const id of addedIds) {
+      await request(`/api/users/bookmarks/${id}`, { method: 'DELETE', token });
+    }
+
+    if (ok) pass(name);
     else fail(name, `expected 403 for the bookmark past the limit, got ${overLimit.status}`);
   } catch (error) {
     fail(name, error.message);
