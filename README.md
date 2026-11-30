@@ -7,6 +7,11 @@ BetterAuth email/password authentication, JWT exchange, tuition listings with
 search/filter/pagination, student applications and bookmarks, tutor and admin
 workflows, Stripe Pro-plan checkout, and ImgBB-backed image uploads.
 
+## Repository URLs
+
+- Frontend client: https://github.com/mdjabbarmollah/Project-9-Client
+- Backend server: https://github.com/mdjabbarmollah/Project-9-Server
+
 ## Getting started
 
 - `npm install`
