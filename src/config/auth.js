@@ -30,6 +30,16 @@ export function initAuth(db, allowedOrigins) {
     database: mongodbAdapter(db),
     // Optional: Google login stays off unless both keys are configured.
     ...(socialProviders ? { socialProviders } : {}),
+    // Seeded demo accounts have no emailVerified flag, so allow Google OAuth
+    // to link to an existing email/password account instead of failing with
+    // account_not_linked. Google is a trusted provider.
+    account: {
+      accountLinking: {
+        enabled: true,
+        trustedProviders: ['google'],
+        requireLocalEmailVerified: false,
+      },
+    },
     emailAndPassword: { enabled: true, minPasswordLength: 6 },
     user: {
       modelName: 'users',
