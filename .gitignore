@@ -1,0 +1,21 @@
+# dependencies
+node_modules/
+
+# environment / secrets
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+npm-debug.log*
+
+# generated / private files
+repomix-output.xml
+coverage/
+out/
+
+# test artifacts
+playwright-report/
+test-results/
+qa-results.txt
