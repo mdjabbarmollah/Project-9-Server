@@ -55,16 +55,6 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/payments', paymentRoutes);
 
-app.get('/__debug', (req, res) => {
-  res.json({
-    url: req.url,
-    originalUrl: req.originalUrl,
-    forwardedPath: req.headers['x-forwarded-path'] || '',
-    vercelForwardedPath: req.headers['x-vercel-forwarded-path'] || '',
-    vercelOriginalPath: req.headers['x-vercel-original-path'] || '',
-  });
-});
-
 app.use((req, res) => {
   res.status(404).json({ error: 'Route not found' });
 });
