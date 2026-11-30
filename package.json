@@ -8,7 +8,8 @@
     "dev": "nodemon index.js",
     "start": "node index.js",
     "smoke": "node scripts/smoke.js",
-    "seed": "node src/seed/seed.js"
+    "seed": "node src/seed/seed.js",
+    "upload-covers": "node scripts/upload-covers.js"
   },
   "keywords": [],
   "author": "",

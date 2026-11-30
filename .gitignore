@@ -12,6 +12,8 @@ npm-debug.log*
 
 # generated / private files
 repomix-output.xml
+seed-assets/*
+!seed-assets/.gitkeep
 coverage/
 out/
 
