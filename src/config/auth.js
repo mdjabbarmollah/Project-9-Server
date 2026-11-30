@@ -5,6 +5,12 @@ let authInstance;
 
 export function initAuth(db, allowedOrigins) {
   const isProduction = (process.env.NODE_ENV || 'development') === 'production';
+  const googleClientId = process.env.GOOGLE_CLIENT_ID;
+  const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const socialProviders =
+    googleClientId && googleClientSecret
+      ? { google: { clientId: googleClientId, clientSecret: googleClientSecret } }
+      : undefined;
 
   authInstance = betterAuth({
     secret: process.env.BETTER_AUTH_SECRET,
@@ -22,6 +28,8 @@ export function initAuth(db, allowedOrigins) {
       },
     },
     database: mongodbAdapter(db),
+    // Optional: Google login stays off unless both keys are configured.
+    ...(socialProviders ? { socialProviders } : {}),
     emailAndPassword: { enabled: true, minPasswordLength: 6 },
     user: {
       modelName: 'users',

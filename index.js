@@ -27,6 +27,14 @@ app.use(cors({ origin: allowedOrigins, credentials: true }));
 await connectDB();
 const auth = initAuth(getDB(), allowedOrigins);
 
+// Public, non-secret flag so the client can hide Google login when unconfigured.
+// Registered before the BetterAuth catch-all.
+app.get('/api/auth/google-status', (req, res) => {
+  res.json({
+    enabled: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
+  });
+});
+
 // BetterAuth route অবশ্যই express.json()-এর আগে
 app.all('/api/auth/*splat', toNodeHandler(auth));
 
