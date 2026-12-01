@@ -3,7 +3,6 @@ import { connectDB, getDB } from '../config/db.js';
 import { initAuth } from '../config/auth.js';
 import { readCovers } from './covers.js';
 
-// সব demo user-এর একই পাসওয়ার্ড
 const PASSWORD = 'Password123';
 
 const people = [
@@ -39,7 +38,6 @@ async function ensureUser(auth, db, person) {
     console.log(`Sign-up skipped for ${person.email}: ${error.message}`);
   }
 
-  // sign-up admin role দেয় না, তাই seed-এ সরাসরি সেট করা হচ্ছে
   await db.collection('users').updateOne(
     { email: person.email },
     { $set: { role: person.role, plan: person.plan, phone: person.phone || '', bio: person.bio || '' } }
@@ -50,7 +48,6 @@ async function seed() {
   await connectDB();
   const db = getDB();
   const auth = initAuth(db);
-  // Direct ImgBB links from covers.json; empty subjects use the designed fallback.
   const covers = await readCovers();
 
   for (const person of people) {
@@ -59,7 +56,6 @@ async function seed() {
 
   const names = Object.fromEntries(people.map((p) => [p.email, p.name]));
 
-  // শুধু tuitions, applications ও demo bookmark রিসেট হবে, payments অক্ষত থাকবে
   await db.collection('tuitions').deleteMany({});
   await db.collection('applications').deleteMany({});
   await db.collection('users').updateMany(
@@ -69,8 +65,6 @@ async function seed() {
 
   const tuitionDocs = tuitionSeed.map((t, i) => ({
     ...t,
-    // A per-title cover wins over the subject cover, so individual cards can
-    // use a different image while other tuitions keep the subject fallback.
     bannerImage: covers.byTitle?.[t.title] || covers[t.subject.toLowerCase()] || '',
     tutorName: names[t.tutorEmail],
     approvalStatus: 'approved',

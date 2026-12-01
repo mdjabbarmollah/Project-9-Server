@@ -14,9 +14,6 @@ export const SUBJECTS = [
 
 export const COVERS_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'covers.json');
 
-// Only a direct ImgBB image link is accepted. Both i.ibb.co and i.ibb.co.com
-// are valid image hosts. A page link such as https://ibb.co/xxxx is NOT an
-// image and will be treated as missing.
 export function isValidCoverUrl(value) {
   if (typeof value !== 'string') return false;
   const url = value.trim();

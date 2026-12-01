@@ -1,23 +1,18 @@
-# dependencies
 node_modules/
 
-# environment / secrets
 .env
 .env.*
 !.env.example
 
-# logs
 *.log
 npm-debug.log*
 
-# generated / private files
 repomix-output.xml
 seed-assets/*
 !seed-assets/.gitkeep
 coverage/
 out/
 
-# test artifacts
 playwright-report/
 test-results/
 qa-results.txt

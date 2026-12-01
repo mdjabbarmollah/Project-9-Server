@@ -22,14 +22,12 @@ const publicUser = (user) => ({
   bookmarks: (user.bookmarks || []).map(String),
 });
 
-// লগইন করা ব্যবহারকারীর নিজের তথ্য
 router.get('/me', verifyToken, async (req, res) => {
   const user = await getDB().collection('users').findOne({ email: req.user.email });
   if (!user) return res.status(404).json({ error: 'User not found' });
   res.json(publicUser(user));
 });
 
-// প্রোফাইল আপডেট (সব role)
 router.patch('/profile', verifyToken, async (req, res) => {
   const { name, phone, bio, image } = req.body;
   const update = { updatedAt: new Date() };
@@ -46,7 +44,6 @@ router.patch('/profile', verifyToken, async (req, res) => {
   res.json({ message: 'Profile updated', user: publicUser(user) });
 });
 
-// Student: নিজের saved tuitions
 router.get('/bookmarks', verifyToken, verifyStudent, async (req, res) => {
   const tuitions = await getDB()
     .collection('tuitions')
@@ -56,7 +53,6 @@ router.get('/bookmarks', verifyToken, verifyStudent, async (req, res) => {
   res.json(tuitions);
 });
 
-// Student: bookmark যোগ করা (free plan-এ সর্বোচ্চ ৫টা)
 router.post('/bookmarks/:tuitionId', verifyToken, verifyStudent, async (req, res) => {
   const tuitionId = toObjectId(req.params.tuitionId);
   if (!tuitionId) return res.status(400).json({ error: 'Invalid tuition ID' });
@@ -89,7 +85,6 @@ router.post('/bookmarks/:tuitionId', verifyToken, verifyStudent, async (req, res
   res.status(201).json({ message: 'Tuition bookmarked' });
 });
 
-// Student: bookmark সরানো
 router.delete('/bookmarks/:tuitionId', verifyToken, verifyStudent, async (req, res) => {
   const tuitionId = toObjectId(req.params.tuitionId);
   if (!tuitionId) return res.status(400).json({ error: 'Invalid tuition ID' });

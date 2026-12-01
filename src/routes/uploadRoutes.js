@@ -9,7 +9,6 @@ const upload = multer({
   limits: { fileSize: 5 * 1024 * 1024 },
 });
 
-// ছবি ImgBB-তে আপলোড করে URL ফেরত দেবে (Challenge 3)
 router.post('/image', verifyToken, upload.single('image'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'No image uploaded' });
   if (!req.file.mimetype.startsWith('image/')) {
@@ -21,7 +20,6 @@ router.post('/image', verifyToken, upload.single('image'), async (req, res) => {
 
   let data;
   try {
-    // A stalled ImgBB call must not hang a serverless request until a platform 504.
     const response = await fetch(
       `https://api.imgbb.com/1/upload?key=${process.env.IMGBB_API_KEY}`,
       { method: 'POST', body, signal: AbortSignal.timeout(15000) }

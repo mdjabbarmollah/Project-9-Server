@@ -2,8 +2,6 @@ import 'dotenv/config';
 import fs from 'node:fs';
 import { MongoClient } from 'mongodb';
 
-// Non-destructive: sync only the per-title covers from covers.json into the
-// existing tuition documents. Nothing else in the database is touched.
 const covers = JSON.parse(
   fs.readFileSync(new URL('../src/seed/covers.json', import.meta.url), 'utf8')
 );

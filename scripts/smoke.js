@@ -1,15 +1,9 @@
-// Smoke checks for the MentorLagbe API.
-// Run with: npm run smoke   (optionally set SMOKE_BASE_URL to target another host)
-// Uses public demo data only. No secret value is ever printed.
 
 const BASE = (process.env.SMOKE_BASE_URL || 'http://localhost:5000').replace(/\/$/, '');
-// BetterAuth rejects requests without an Origin header. Use a trusted origin;
-// SMOKE_ORIGIN / CLIENT_URL can override the local default.
 const ORIGIN = (process.env.SMOKE_ORIGIN || process.env.CLIENT_URL || 'http://localhost:3000').replace(/\/$/, '');
 const PASSWORD = 'Password123';
 const TUTOR_EMAIL = 'rahim@mentorlagbe.com';
 const STUDENT_EMAIL = 'sadia@mentorlagbe.com';
-// Demo accounts from the seed script also include admin@mentorlagbe.com.
 
 const VALID_TUITION = {
   title: 'Smoke Test Tuition',
@@ -36,7 +30,6 @@ function fail(name, reason) {
   console.log(`FAIL ${name} - ${reason}`);
 }
 
-// Keep BetterAuth session cookies from Set-Cookie headers in a tiny in-memory jar.
 function storeCookies(response, jar) {
   let values = [];
   if (typeof response.headers.getSetCookie === 'function') {
@@ -86,7 +79,6 @@ async function request(path, options = {}) {
   return { status: response.status, ok: response.ok, data };
 }
 
-// Sign in with BetterAuth, then exchange the session cookie for a JWT.
 async function signInAndGetToken(email) {
   const jar = new Map();
   const signIn = await request('/api/auth/sign-in/email', {
@@ -306,7 +298,6 @@ async function checkFreeBookmarkLimit() {
     });
     const ok = overLimit.status === 403;
 
-    // Leave the demo account as we found it - the test must not consume its limit.
     for (const id of addedIds) {
       await request(`/api/users/bookmarks/${id}`, { method: 'DELETE', token });
     }

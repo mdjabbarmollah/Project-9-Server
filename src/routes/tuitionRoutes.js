@@ -36,7 +36,6 @@ function validateTuition(data) {
   return null;
 }
 
-// সব approved ও active টিউশন: search, filter, pagination (Challenge 1)
 router.get('/', async (req, res) => {
   const search = queryValue(req.query.search);
   const subject = queryValue(req.query.subject);
@@ -60,8 +59,6 @@ router.get('/', async (req, res) => {
     collection.countDocuments(query),
   ]);
 
-  // Attach the public tutor profile so the home-page verified list can show the
-  // real logo/profile picture and fall back to name initials when both are missing.
   const tutorEmails = [...new Set(tuitions.map((t) => t.tutorEmail).filter(Boolean))];
   const tutors = tutorEmails.length
     ? await getDB()
@@ -92,7 +89,6 @@ router.get('/', async (req, res) => {
   res.json({ tuitions: withProfiles, total, page, totalPages: Math.ceil(total / limit) });
 });
 
-// Home page-এর জন্য সর্বশেষ ৬টি approved টিউশন
 router.get('/featured', async (req, res) => {
   const tuitions = await getDB()
     .collection('tuitions')
@@ -103,7 +99,6 @@ router.get('/featured', async (req, res) => {
   res.json(tuitions);
 });
 
-// Tutor নিজের সব টিউশন দেখবে (pending, approved, rejected সহ)
 router.get('/mine', verifyToken, verifyTutor, async (req, res) => {
   const tuitions = await getDB()
     .collection('tuitions')
@@ -113,7 +108,6 @@ router.get('/mine', verifyToken, verifyTutor, async (req, res) => {
   res.json(tuitions);
 });
 
-// একটি টিউশনের বিস্তারিত, সাথে tutor-এর প্রোফাইল
 router.get('/:id', async (req, res) => {
   const id = toObjectId(req.params.id);
   if (!id) return res.status(400).json({ error: 'Invalid tuition ID' });
@@ -133,7 +127,6 @@ router.get('/:id', async (req, res) => {
   res.json({ ...tuition, tutor: tutor || null });
 });
 
-// Tutor নতুন টিউশন পোস্ট করবে, approvalStatus সবসময় pending
 router.post('/', verifyToken, verifyTutor, async (req, res) => {
   const data = cleanTuition(req.body);
   const error = validateTuition(data);
@@ -163,7 +156,6 @@ router.post('/', verifyToken, verifyTutor, async (req, res) => {
   res.status(201).json({ message: 'Tuition submitted for admin approval', insertedId: result.insertedId });
 });
 
-// Tutor নিজের টিউশন edit করবে
 router.patch('/:id', verifyToken, verifyTutor, async (req, res) => {
   const id = toObjectId(req.params.id);
   if (!id) return res.status(400).json({ error: 'Invalid tuition ID' });
@@ -180,7 +172,6 @@ router.patch('/:id', verifyToken, verifyTutor, async (req, res) => {
   res.json({ message: 'Tuition updated successfully' });
 });
 
-// Active / Closed toggle
 router.patch('/:id/toggle', verifyToken, verifyTutor, async (req, res) => {
   const id = toObjectId(req.params.id);
   if (!id) return res.status(400).json({ error: 'Invalid tuition ID' });
@@ -194,7 +185,6 @@ router.patch('/:id/toggle', verifyToken, verifyTutor, async (req, res) => {
   res.json({ message: isActive ? 'Tuition is now active' : 'Tuition is now closed', isActive });
 });
 
-// Tutor নিজের টিউশন delete করবে, সাথে ওই টিউশনের applications-ও মুছবে
 router.delete('/:id', verifyToken, verifyTutor, async (req, res) => {
   const id = toObjectId(req.params.id);
   if (!id) return res.status(400).json({ error: 'Invalid tuition ID' });

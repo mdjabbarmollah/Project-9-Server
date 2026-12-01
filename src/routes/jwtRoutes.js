@@ -6,7 +6,6 @@ import { getDB } from '../config/db.js';
 
 const router = express.Router();
 
-// BetterAuth দিয়ে লগইন করার পরে এখান থেকে JWT নিতে হবে
 router.post('/', async (req, res) => {
   const session = await getAuth().api.getSession({ headers: fromNodeHeaders(req.headers) });
   if (!session) {

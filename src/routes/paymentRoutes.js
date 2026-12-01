@@ -7,7 +7,6 @@ import { verifyStudentOrTutor } from '../middlewares/roles.js';
 
 const router = express.Router();
 
-// Stripe-এ amount cent-এ লাগে: $15 = 1500, $10 = 1000
 const PLANS = {
   tutor: { planName: 'Pro Tutor Plan', amountCents: 1500 },
   student: { planName: 'Pro Student Plan', amountCents: 1000 },
@@ -16,7 +15,6 @@ const PLANS = {
 let stripeClient;
 function getStripe() {
   if (!stripeClient) {
-    // Bounded network timeouts keep checkout/verify from hanging a serverless call.
     stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY, {
       timeout: 15000,
       maxNetworkRetries: 2,
@@ -25,7 +23,6 @@ function getStripe() {
   return stripeClient;
 }
 
-// Pro plan-এর Checkout session তৈরি
 router.post('/checkout', verifyToken, verifyStudentOrTutor, async (req, res) => {
   const user = req.currentUser;
   if (user.plan === 'pro') {
@@ -60,7 +57,6 @@ router.post('/checkout', verifyToken, verifyStudentOrTutor, async (req, res) => 
   res.json({ url: session.url });
 });
 
-// Success page থেকে session যাচাই (webhook না চললেও কাজ করবে)
 router.post('/verify', verifyToken, verifyStudentOrTutor, async (req, res) => {
   const { sessionId } = req.body;
   if (!sessionId) return res.status(400).json({ error: 'sessionId is required' });
@@ -74,7 +70,6 @@ router.post('/verify', verifyToken, verifyStudentOrTutor, async (req, res) => {
   res.json({ paid: done });
 });
 
-// Stripe webhook: index.js-এ express.raw() দিয়ে mount হবে
 export async function stripeWebhook(req, res) {
   let event;
   try {
@@ -94,7 +89,6 @@ export async function stripeWebhook(req, res) {
   res.json({ received: true });
 }
 
-// payment record তৈরি ও user-কে pro করা (একই session দুইবার হবে না)
 async function fulfillCheckout(session) {
   if (session.payment_status !== 'paid') return false;
 

@@ -1,7 +1,3 @@
-// Upload subject cover images from seed-assets/ to ImgBB and record the
-// returned DIRECT image links in src/seed/covers.json.
-// Usage: npm run upload-covers [-- --force]
-// The API key is read from .env and is never printed.
 
 import 'dotenv/config';
 import { readdir, readFile } from 'node:fs/promises';

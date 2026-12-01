@@ -9,7 +9,6 @@ router.use(verifyToken, verifyAdmin);
 
 const toObjectId = (id) => (ObjectId.isValid(id) ? new ObjectId(id) : null);
 
-// URL-এর id দিয়ে user খোঁজা: _id, id বা email যেকোনোটা দিয়ে
 function userFilter(id) {
   const conditions = [{ id }, { email: id }];
   const objectId = toObjectId(id);
@@ -17,7 +16,6 @@ function userFilter(id) {
   return { $or: conditions };
 }
 
-// Dashboard-এর stats
 router.get('/stats', async (req, res) => {
   const db = getDB();
   const [totalUsers, totalTutors, pendingTuitions, approvedTuitions, revenue] = await Promise.all([
@@ -40,7 +38,6 @@ router.get('/stats', async (req, res) => {
   });
 });
 
-// সব user
 router.get('/users', async (req, res) => {
   const users = await getDB()
     .collection('users')
@@ -50,7 +47,6 @@ router.get('/users', async (req, res) => {
   res.json(users);
 });
 
-// user-এর role বদলানো
 router.patch('/users/:id/role', async (req, res) => {
   const { role } = req.body;
   if (!['student', 'tutor', 'admin'].includes(role)) {
@@ -69,7 +65,6 @@ router.patch('/users/:id/role', async (req, res) => {
   res.json({ message: `Role updated to ${role}` });
 });
 
-// সব টিউশন, status দিয়ে filter করা যাবে (?status=pending)
 router.get('/tuitions', async (req, res) => {
   const filter = {};
   if (['pending', 'approved', 'rejected'].includes(req.query.status)) {
@@ -80,7 +75,6 @@ router.get('/tuitions', async (req, res) => {
   res.json(tuitions);
 });
 
-// টিউশন approve বা reject করা
 router.patch('/tuitions/:id/approval', async (req, res) => {
   const id = toObjectId(req.params.id);
   if (!id) return res.status(400).json({ error: 'Invalid tuition ID' });
@@ -98,7 +92,6 @@ router.patch('/tuitions/:id/approval', async (req, res) => {
   res.json({ message: `Tuition ${approvalStatus}` });
 });
 
-// সব payment record
 router.get('/transactions', async (req, res) => {
   const payments = await getDB().collection('payments').find({}).sort({ paidAt: -1 }).toArray();
   res.json(payments);

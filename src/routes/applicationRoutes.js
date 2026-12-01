@@ -8,7 +8,6 @@ const router = express.Router();
 
 const toObjectId = (id) => (ObjectId.isValid(id) ? new ObjectId(id) : null);
 
-// Student: টিউশনে apply করবে (একই টিউশনে দুইবার নয়)
 router.post('/', verifyToken, verifyStudent, async (req, res) => {
   const { tuitionId, studentPhone, preferredSchedule, studentNote = '' } = req.body;
 
@@ -45,7 +44,6 @@ router.post('/', verifyToken, verifyStudent, async (req, res) => {
   res.status(201).json({ message: 'Application submitted', insertedId: result.insertedId });
 });
 
-// Student নিজের সব application দেখবে
 router.get('/my', verifyToken, verifyStudent, async (req, res) => {
   const applications = await getDB()
     .collection('applications')
@@ -55,7 +53,6 @@ router.get('/my', verifyToken, verifyStudent, async (req, res) => {
   res.json(applications);
 });
 
-// Student: শুধু pending application cancel করতে পারবে
 router.delete('/:id', verifyToken, verifyStudent, async (req, res) => {
   const id = toObjectId(req.params.id);
   if (!id) return res.status(400).json({ error: 'Invalid application ID' });
@@ -71,7 +68,6 @@ router.delete('/:id', verifyToken, verifyStudent, async (req, res) => {
   res.json({ message: 'Application cancelled' });
 });
 
-// Tutor: নিজের টিউশনের সব applicant দেখবে (tuitionId দিলে শুধু সেটা)
 router.get('/received', verifyToken, verifyTutor, async (req, res) => {
   const filter = { tutorEmail: req.currentUser.email };
 
@@ -85,7 +81,6 @@ router.get('/received', verifyToken, verifyTutor, async (req, res) => {
   res.json(applications);
 });
 
-// Tutor: application accepted বা rejected করবে
 router.patch('/:id/status', verifyToken, verifyTutor, async (req, res) => {
   const id = toObjectId(req.params.id);
   if (!id) return res.status(400).json({ error: 'Invalid application ID' });
